@@ -2,7 +2,7 @@
   "name": "Dani's Beauty Salón",
   "short_name": "Dani's",
   "description": "Uñas y belleza - Tu espacio de cuidado personal",
-  "start_url": "/danisbeautysalon/",
+  "start_url": "./",
   "scope": "/danisbeautysalon/",
   "display": "standalone",
   "background_color": "#ec4899",

@@ -12,14 +12,14 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Dani's">
+    <meta name="apple-mobile-web-app-title" content="Dani&apos;s">
     <link rel="apple-touch-icon" href="icons/icon-192x192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
     
     <!-- Script para service worker (VERSIÓN DINÁMICA) -->
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
+            window.addEventListener('load', async () => {
                 // Detectar la ruta base automáticamente
                 const pathSegments = window.location.pathname.split('/');
                 const basePath = pathSegments.length > 2 ? '/' + pathSegments[1] : '';
@@ -27,13 +27,19 @@
                 
                 console.log('🔄 Registrando Service Worker en:', swPath);
                 
-                navigator.serviceWorker.register(swPath)
-                    .then(registration => {
-                        console.log('✅ Service Worker registrado:', registration.scope);
-                    })
-                    .catch(error => {
-                        console.log('❌ Error registrando Service Worker:', error);
-                    });
+                // Verificar primero si el archivo existe
+                try {
+                    const response = await fetch(swPath, { method: 'HEAD' });
+                    if (!response.ok) {
+                        console.warn('⚠️ sw.js no encontrado en:', swPath);
+                        return;
+                    }
+                    
+                    const registration = await navigator.serviceWorker.register(swPath);
+                    console.log('✅ Service Worker registrado:', registration.scope);
+                } catch (error) {
+                    console.log('❌ Error registrando Service Worker:', error.message);
+                }
             });
         }
     </script>
@@ -98,7 +104,7 @@
                 const nombre = await window.getNombreNegocio();
                 if (nombre) {
                     document.title = `${nombre} - Reserva de Turnos`;
-                    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', nombre.split(' ')[0] || 'Dani's');
+                    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', nombre.split(' ')[0] || "Dani's");
                 }
             } catch (error) {
                 console.error('Error cargando título:', error);
